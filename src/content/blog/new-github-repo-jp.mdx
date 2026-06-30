@@ -1,0 +1,209 @@
+---
+title: 'VSCodeでGitHubレポジトリを作る方法'
+description: 'VSCodeでGitHubレポジトリ作る方法'
+pubDate: 'Jun 30 2026'
+heroImage: '../../assets/imgs/github-header-new-repo.png'
+---
+
+### 1. Gitをインストールする
+
+- <a href="https://git-scm.com/install/windows" target="_blank" rel="noopener noreferrer">git-scm</a>へ飛んで
+- 「Click here to download」をクリックしてダウンロードする
+- ダウンロードしたファイルをダブルクリックして、インストールへ進む。
+
+---
+
+### 2. Gitの初期設定
+
+次へ進む前に、まずはGitにユーザー名とメールアドレスを教える必要がある。  
+その理由は、ファイルを変更したり追加したりしたときに、履歴で「自分がしたよ」と分かりやすくするため。  
+要するに、**これらは公開情報**であって、誰でも見れる情報！
+
+そのために、`Git Bash`を開こう：
+![Git Bash](../../assets/imgs/gitbash.png) 
+
+すると、以下のような画面が表示される：
+![Git Bash](../../assets/imgs/gitbash-console.png)
+
+そして、ユーザー名を登録するために以下のコマンドを入力しよう。基本的には**ユーザー名は任意**でOK！
+
+```
+git config --global user.name ユーザー名
+```
+
+そしてエンターキー（↵）を押すと保存される。
+
+<br/>
+
+次はメールアドレスの登録。
+
+メールアドレスはGitHubに登録したメールアドレスでも良いけど、**ここ重要！**
+**GitHubのメアドを他の人に知られたくない場合**は（知られても良いメアドを使う以外では）GitHubが発行してくれた**プライベートのメールアドレス**を使うことができる。
+
+その取得方法は：
+- ブラウザでGitHubにログイン
+- <a href="https://github.com/settings/emails" target="_blank" rel="noopener noreferrer">GitHubのメアド設定ページ</a>へ飛んで
+![github-private-email-settings](../../assets/imgs/github-private-email-settings.png)
+- 「Keep my email addresses private」の項目にあるボタンを有効（On）にする
+- 画像にあるように「`数字+username@users.noreply.github.com`」みたいな形式のプライベートのメアドが表示される
+
+
+そして、Git Bashで以下のコマンドを入力：
+
+```
+git config --global user.email メールアドレス
+```
+
+そしたら、エンターキーで保存。  
+次のステップにも必要なのでGit Bashの画面は閉じずにそのままにしておこう！
+
+因みにこうやってGitHubと紐付けられたメアドを使うことで、
+自分の活動（コミット頻度等）がGitHubのプロフィールのアクティビティで分かる！
+![GitHub Profile Activity](../../assets/imgs/profile-activity.png)
+
+---
+
+### 4. GitをGitHubと連携させる
+
+GitをGitHubと連携させることで、今後パソコンから`プッシュ`する度にGitHubログインの手間が省き楽になる。
+
+
+#### SSHキーの作成
+
+- 以下のコマンドをコピーして
+
+```
+ssh-keygen -t ed25519 -C "ssh"
+```
+- Git Bashに貼り付ける（右クリック → Paste/ペースト）  
+- エンターキーを一回押す
+
+<br/>
+
+```
+Enter file in which to save the key ...:
+```
+- みたいなメッセージが出てきたら、一回エンターキーを押す
+
+<br/>
+
+```
+Enter passphrase (empty for no passphrase):
+```
+- というパスワード登録メッセージが出てきたら
+- 任意のパスワードを入力しよう（入力してる文字は伏せられるため表示されない）
+- エンターキーを一回押す
+
+**※ なにも入力せずエンターキーを押す場合、パスワードなしで進む事になる**
+
+<br/>
+
+```
+Enter same passphrase again:
+```
+- と表示されたら、同じパスワードを入力しよう
+- エンターキーを一回押す
+
+<br/>
+
+```
+The key fingerprint is:
+SHA256:Znwg/BNvLCxrnc7yO8MM5bHhjBbin5fNrMIFoOcXpvE ssh
+The key's randomart image is:
++--[ED25519 256]--+
+|                 |
+|    ..           |
+|   . .o o        |
+|  . + ==+=       |
+|   + *.XS+=      |
+|    + E***       |
+|     =o*o=       |
+|     .*oB +      |
+|       =*=       |
++----[SHA256]-----+
+```
+- に似たようなメッセージが出てきたら、作成に成功した！
+
+もしパスワード入力し間違えたり、やり直したい場合、やり直してもOK
+
+
+#### SSHエージェントにキー追加
+
+- 以下のコマンドをGit Bashにコピペする（いっぺんにコピペしてもOK）
+```
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519
+```
+- エンターキーを一回押す
+
+<br/>
+
+```
+Enter passphrase for ...:
+```
+- と出てきたら、先程登録していたパスワードを入力する
+- エンターキーを一回押す
+
+<br/>
+
+```
+Identity added: ...
+```
+- と出てきたら成功！
+
+
+#### 公開SSHキーをコピーする
+
+以下のコマンドをコピペしてエンターキーを押したら、
+先ほど生成された公開SSHキーが今コピーされて**いつでも貼り付ける状態になる**
+
+```
+cat ~/.ssh/id_ed25519.pub | clip
+```
+
+
+#### SSHキーをGitHubに登録する
+
+- <a href="https://github.com/settings/keys" target="_blank" rel="noopener noreferrer">GitHubのSSHキー設定ページ</a>へ飛んで
+![github-ssh-key-settings](../../assets/imgs/github-ssh-key-settings.png)
+- 「New SSH key」をクリック
+![github-key-add](../../assets/imgs/github-key-add.png)
+- `Title` は任意入力でOK
+- `Key` にキーを貼り付ける
+- 「Add SSH key」をクリック
+
+
+成功したらこのように表示されるはず
+![github-key-add-success](../../assets/imgs/github-key-add-success.png)
+
+
+#### ちゃんと使えるかテスト
+
+- 以下のコマンドをGit Bashにコピペする
+```
+ssh -T git@github.com
+```
+- エンターキーを押す
+
+<br/>
+
+```
+Are you sure you want to continue connecting (yes/no/[fingerprint])?
+```
+- と出てきたら
+- 「yes」を入力してエンターキーを押す
+
+<br/>
+
+```
+Hi ユーザー名! You've successfully authenticated, but GitHub does not provide shell access.
+```
+最後にこれが出てきたらパソコンとGitHubの連携に成功した！
+
+---
+
+### 5. GitHubに新しいレポジトリを作成
+
+いよいよここからが本番！
+
+> 未だに執筆中・・・
